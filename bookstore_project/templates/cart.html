@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Giỏ hàng - Bookstore{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
+
+{% if cart_items %}
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Sách</th>
+                    <th>Tác giả</th>
+                    <th>Giá</th>
+                    <th width="150">Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>{{ item.book.title }}</td>
+                    <td>{{ item.book.author }}</td>
+                    <td>{{ item.book.price|floatformat:0 }} VNĐ</td>
+                    <td>
+                        <form action="{% url 'update_cart' item.id %}" method="post" class="d-flex">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.book.stock }}" class="form-control form-control-sm" style="width: 70px;">
+                            <button type="submit" class="btn btn-sm btn-outline-primary ms-2">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td class="text-primary fw-bold">{{ item.subtotal|floatformat:0 }} VNĐ</td>
+                    <td>
+                        <form action="{% url 'remove_from_cart' item.id %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Xóa sách này khỏi giỏ hàng?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="4" class="text-end">Tổng cộng:</th>
+                    <th colspan="2" class="text-primary fs-5">{{ total|floatformat:0 }} VNĐ</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="card-footer">
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+            </a>
+            <div>
+                <form action="{% url 'clear_cart' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Xóa tất cả sách trong giỏ hàng?')">
+                        <i class="fas fa-trash-alt"></i> Xóa giỏ hàng
+                    </button>
+                </form>
+                <button class="btn btn-success ms-2">
+                    <i class="fas fa-check"></i> Thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Giỏ hàng của bạn đang trống.
+    <a href="{% url 'book_list' %}" class="alert-link">Xem danh sách sách</a>
+</div>
+{% endif %}
+{% endblock %}

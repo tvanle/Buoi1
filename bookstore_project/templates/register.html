@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Đăng ký - Bookstore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h4><i class="fas fa-user-plus"></i> Đăng ký tài khoản</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Họ và tên</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Xác nhận mật khẩu</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                    </div>
+                    <hr>
+                    <h6>Địa chỉ (tùy chọn)</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="num" class="form-label">Số nhà</label>
+                            <input type="text" class="form-control" id="num" name="num">
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="street" class="form-label">Đường</label>
+                            <input type="text" class="form-control" id="street" name="street">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="city" class="form-label">Thành phố</label>
+                        <input type="text" class="form-control" id="city" name="city">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

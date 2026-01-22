@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ - Bookstore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4">Chào mừng đến với Bookstore</h1>
+        <p class="lead">Khám phá thế giới sách với hàng ngàn đầu sách hấp dẫn</p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-book"></i> Xem danh sách sách
+        </a>
+    </div>
+</div>
+
+<h3 class="mb-4">Sách mới nhất</h3>
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-3 mb-4">
+        <div class="card book-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <p class="card-text text-muted">{{ book.author }}</p>
+                <p class="card-text">
+                    <span class="badge bg-secondary">{{ book.category.type|default:"Chưa phân loại" }}</span>
+                </p>
+                <h5 class="text-primary">{{ book.price|floatformat:0 }} VNĐ</h5>
+                <p class="text-muted small">Còn lại: {{ book.stock }} cuốn</p>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary btn-sm w-100">
+                    Xem chi tiết
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">Chưa có sách nào trong hệ thống.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
