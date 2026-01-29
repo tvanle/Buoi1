@@ -7,19 +7,48 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f8f9fa; }
-        .navbar-brand { font-weight: bold; }
-        .card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; }
+        :root {
+            --ptit-red: #DC0032;
+            --ptit-dark: #B71C1C;
+            --ptit-light: #FFEBEE;
+            --ptit-accent: #FF5252;
+        }
+        body { background-color: #f5f5f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand { font-weight: bold; font-size: 1.3rem; letter-spacing: 1px; }
+        .navbar-brand img { height: 40px; margin-right: 8px; }
+        .bg-primary, .btn-primary { background-color: var(--ptit-red) !important; border-color: var(--ptit-red) !important; }
+        .btn-primary:hover { background-color: var(--ptit-dark) !important; border-color: var(--ptit-dark) !important; }
+        .btn-outline-primary { color: var(--ptit-red) !important; border-color: var(--ptit-red) !important; }
+        .btn-outline-primary:hover { background-color: var(--ptit-red) !important; color: white !important; }
+        .text-primary { color: var(--ptit-red) !important; }
+        .bg-primary { background-color: var(--ptit-red) !important; }
+        a { color: var(--ptit-red); }
+        a:hover { color: var(--ptit-dark); }
+        .navbar { background: linear-gradient(135deg, var(--ptit-dark), var(--ptit-red)) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+        .card:hover { box-shadow: 0 4px 15px rgba(220,0,50,0.15); transition: 0.3s; }
         .book-card img { height: 200px; object-fit: cover; }
-        .footer { background-color: #343a40; color: white; padding: 20px 0; margin-top: 50px; }
+        .footer { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 25px 0; margin-top: 50px; }
+        .footer a { color: var(--ptit-accent); }
         .star { color: #ffc107; }
+        .badge.bg-info { background-color: var(--ptit-red) !important; }
+        .page-item.active .page-link { background-color: var(--ptit-red); border-color: var(--ptit-red); }
+        .page-link { color: var(--ptit-red); }
+        .page-link:hover { color: var(--ptit-dark); }
+        .list-group-item.active { background-color: var(--ptit-red); border-color: var(--ptit-red); }
+        .table-primary { --bs-table-bg: var(--ptit-light); --bs-table-border-color: #ffcdd2; }
+        .card-header.bg-primary { background: linear-gradient(135deg, var(--ptit-dark), var(--ptit-red)) !important; }
+        .form-control:focus, .form-select:focus { border-color: var(--ptit-accent); box-shadow: 0 0 0 0.2rem rgba(220,0,50,0.25); }
+        .alert-warning a { color: var(--ptit-red); }
+        .dropdown-item:active { background-color: var(--ptit-red); }
+        .nav-link { transition: opacity 0.2s; }
+        .nav-link:hover { opacity: 0.85; }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">
-                <i class="fas fa-book-open"></i> Bookstore
+                <i class="fas fa-graduation-cap"></i> PTIT Bookstore
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -86,7 +115,8 @@
 
     <footer class="footer">
         <div class="container text-center">
-            <p>&copy; 2026 Bookstore. All rights reserved.</p>
+            <p class="mb-1"><i class="fas fa-graduation-cap"></i> <strong>PTIT Bookstore</strong></p>
+            <p class="mb-0 small">Hoc vien Cong nghe Buu chinh Vien thong &bull; Posts and Telecommunications Institute of Technology</p>
         </div>
     </footer>
 
