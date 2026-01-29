@@ -1,37 +1,33 @@
 from .models import Customer, Address
 from cart.models import Cart
+from wishlist.models import Wishlist
+from django.contrib.auth.hashers import make_password, check_password
 
 
 class CustomerDAO:
-    """Data Access Object cho Customer"""
-
     @staticmethod
-    def register(id, name, email, password, address=None):
-        """Đăng ký khách hàng mới"""
+    def register(id, name, email, password, phone=None):
         customer = Customer.objects.create(
-            id=id,
-            name=name,
-            email=email,
-            password=password,
-            address=address
+            id=id, name=name, email=email,
+            password=make_password(password),
+            phone=phone,
         )
-        # Tạo giỏ hàng cho khách hàng mới
         Cart.objects.create(customer=customer)
+        Wishlist.objects.create(customer=customer)
         return customer
 
     @staticmethod
-    def view_cart(customer_id):
-        """Xem giỏ hàng của khách hàng"""
+    def login(email, password):
         try:
-            customer = Customer.objects.get(id=customer_id)
-            cart = customer.cart
-            return cart.items.all()
+            customer = Customer.objects.get(email=email)
+            if check_password(password, customer.password):
+                return customer
+            return None
         except Customer.DoesNotExist:
             return None
 
     @staticmethod
     def get_by_id(customer_id):
-        """Lấy khách hàng theo ID"""
         try:
             return Customer.objects.get(id=customer_id)
         except Customer.DoesNotExist:
@@ -39,15 +35,37 @@ class CustomerDAO:
 
     @staticmethod
     def get_all():
-        """Lấy tất cả khách hàng"""
         return Customer.objects.all()
 
     @staticmethod
-    def delete(customer_id):
-        """Xóa khách hàng"""
+    def update_profile(customer_id, **kwargs):
         try:
             customer = Customer.objects.get(id=customer_id)
-            customer.delete()
+            for key, value in kwargs.items():
+                if hasattr(customer, key) and value:
+                    setattr(customer, key, value)
+            customer.save()
+            return customer
+        except Customer.DoesNotExist:
+            return None
+
+    @staticmethod
+    def add_address(customer_id, num='', street='', ward='', district='', city='', is_default=False):
+        if is_default:
+            Address.objects.filter(customer_id=customer_id).update(is_default=False)
+        return Address.objects.create(
+            customer_id=customer_id, num=num, street=street,
+            ward=ward, district=district, city=city, is_default=is_default,
+        )
+
+    @staticmethod
+    def get_addresses(customer_id):
+        return Address.objects.filter(customer_id=customer_id)
+
+    @staticmethod
+    def delete(customer_id):
+        try:
+            Customer.objects.get(id=customer_id).delete()
             return True
         except Customer.DoesNotExist:
             return False

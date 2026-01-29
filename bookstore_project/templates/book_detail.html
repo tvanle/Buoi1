@@ -1,75 +1,140 @@
 {% extends 'base.html' %}
-
 {% block title %}{{ book.title }} - Bookstore{% endblock %}
-
 {% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Trang chu</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Sach</a></li>
+        {% if book.category %}<li class="breadcrumb-item"><a href="{% url 'book_list' %}?category={{ book.category.id }}">{{ book.category.type }}</a></li>{% endif %}
+        <li class="breadcrumb-item active">{{ book.title }}</li>
+    </ol>
+</nav>
+
 <div class="row">
+    <div class="col-md-4">
+        {% if book.image %}
+        <img src="{{ book.image.url }}" class="img-fluid rounded" alt="{{ book.title }}">
+        {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height:300px">
+            <i class="fas fa-book fa-5x text-muted"></i>
+        </div>
+        {% endif %}
+    </div>
     <div class="col-md-8">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}">Trang chủ</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Sách</a></li>
-                <li class="breadcrumb-item active">{{ book.title }}</li>
-            </ol>
-        </nav>
-
-        <div class="card">
-            <div class="card-body">
-                <h2>{{ book.title }}</h2>
-                <hr>
-                <table class="table">
-                    <tr>
-                        <th width="30%">Tác giả</th>
-                        <td>{{ book.author }}</td>
-                    </tr>
-                    <tr>
-                        <th>Thể loại</th>
-                        <td>{{ book.category.type|default:"Chưa phân loại" }}</td>
-                    </tr>
-                    <tr>
-                        <th>Giá</th>
-                        <td><span class="text-primary fs-4">{{ book.price|floatformat:0 }} VNĐ</span></td>
-                    </tr>
-                    <tr>
-                        <th>Tình trạng</th>
-                        <td>
-                            {% if book.stock > 0 %}
-                            <span class="badge bg-success">Còn hàng ({{ book.stock }} cuốn)</span>
-                            {% else %}
-                            <span class="badge bg-danger">Hết hàng</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                </table>
-
-                {% if request.session.customer_id %}
+        <h2>{{ book.title }}</h2>
+        <p class="text-muted">
+            <span class="badge bg-info">{{ book.category.type|default:"Chua phan loai" }}</span>
+        </p>
+        <table class="table table-borderless">
+            <tr><th width="30%">Tac gia</th><td>{{ book.author.name|default:"-" }}</td></tr>
+            <tr><th>NXB</th><td>{{ book.publisher.name|default:"-" }}</td></tr>
+            <tr><th>Nam XB</th><td>{{ book.publish_year|default:"-" }}</td></tr>
+            <tr><th>Gia</th><td><span class="text-primary fs-4 fw-bold">{{ book.price|floatformat:0 }} VND</span></td></tr>
+            <tr>
+                <th>Tinh trang</th>
+                <td>
                     {% if book.stock > 0 %}
-                    <form action="{% url 'add_to_cart' book.id %}" method="post" class="mt-3">
-                        {% csrf_token %}
-                        <div class="row align-items-center">
-                            <div class="col-auto">
-                                <label for="quantity" class="form-label">Số lượng:</label>
-                            </div>
-                            <div class="col-auto">
-                                <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control" style="width: 80px;">
-                            </div>
-                            <div class="col-auto">
-                                <button type="submit" class="btn btn-success">
-                                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                    <span class="badge bg-success">Con hang ({{ book.stock }} cuon)</span>
                     {% else %}
-                    <button class="btn btn-secondary" disabled>Hết hàng</button>
+                    <span class="badge bg-danger">Het hang</span>
                     {% endif %}
-                {% else %}
-                <div class="alert alert-warning">
-                    <a href="{% url 'login' %}">Đăng nhập</a> để thêm sách vào giỏ hàng.
-                </div>
+                </td>
+            </tr>
+            {% if avg_score %}
+            <tr><th>Danh gia</th><td><span class="star"><i class="fas fa-star"></i></span> {{ avg_score|floatformat:1 }}/5 ({{ reviews|length }} danh gia)</td></tr>
+            {% endif %}
+        </table>
+
+        {% if request.session.customer_id %}
+            <div class="d-flex gap-2 mb-3">
+                {% if book.stock > 0 %}
+                <form action="{% url 'add_to_cart' book.id %}" method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="form-control" style="width:80px">
+                    <button type="submit" class="btn btn-success"><i class="fas fa-cart-plus"></i> Them vao gio</button>
+                </form>
                 {% endif %}
+                <form action="{% url 'toggle_wishlist' book.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if is_in_wishlist %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                        <i class="fas fa-heart"></i> {% if is_in_wishlist %}Bo yeu thich{% else %}Yeu thich{% endif %}
+                    </button>
+                </form>
+            </div>
+        {% else %}
+        <div class="alert alert-warning"><a href="{% url 'login' %}">Dang nhap</a> de mua sach.</div>
+        {% endif %}
+
+        {% if book.description %}
+        <hr>
+        <h5>Mo ta</h5>
+        <p>{{ book.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Reviews section -->
+<hr class="my-5">
+<h4>Danh gia ({{ reviews|length }})</h4>
+
+{% if request.session.customer_id %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" action="{% url 'add_review' book.id %}">
+            {% csrf_token %}
+            <div class="mb-2">
+                <label class="form-label">Diem (1-5)</label>
+                <select name="score" class="form-select" style="width:100px">
+                    <option value="5">5</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                    <option value="1">1</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <textarea name="comment" class="form-control" rows="2" placeholder="Nhan xet cua ban..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Gui danh gia</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% for review in reviews %}
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <strong>{{ review.customer.name }}</strong>
+            <span class="text-muted small">{{ review.created_at|date:"d/m/Y" }}</span>
+        </div>
+        <div class="star">{% for i in "12345" %}{% if forloop.counter <= review.score %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}{% endfor %}</div>
+        {% if review.comment %}<p class="mt-1 mb-0">{{ review.comment }}</p>{% endif %}
+    </div>
+</div>
+{% empty %}
+<p class="text-muted">Chua co danh gia nao.</p>
+{% endfor %}
+
+<!-- Related books -->
+{% if related_books %}
+<hr class="my-5">
+<h4>Sach lien quan</h4>
+<div class="row">
+    {% for rbook in related_books %}
+    <div class="col-md-3 mb-3">
+        <div class="card book-card h-100">
+            <div class="card-body">
+                <h6>{{ rbook.title }}</h6>
+                <p class="text-muted small">{{ rbook.author.name|default:"" }}</p>
+                <h6 class="text-primary">{{ rbook.price|floatformat:0 }} VND</h6>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'book_detail' rbook.id %}" class="btn btn-outline-primary btn-sm w-100">Xem</a>
             </div>
         </div>
     </div>
+    {% endfor %}
 </div>
+{% endif %}
 {% endblock %}

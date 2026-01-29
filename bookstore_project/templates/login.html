@@ -1,13 +1,11 @@
 {% extends 'base.html' %}
-
-{% block title %}Đăng nhập - Bookstore{% endblock %}
-
+{% block title %}Dang nhap - Bookstore{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-5">
         <div class="card shadow">
             <div class="card-header bg-primary text-white text-center">
-                <h4><i class="fas fa-sign-in-alt"></i> Đăng nhập</h4>
+                <h4><i class="fas fa-sign-in-alt"></i> Dang nhap</h4>
             </div>
             <div class="card-body">
                 <form method="post">
@@ -17,14 +15,14 @@
                         <input type="email" class="form-control" id="email" name="email" required>
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Mật khẩu</label>
+                        <label for="password" class="form-label">Mat khau</label>
                         <input type="password" class="form-control" id="password" name="password" required>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+                    <button type="submit" class="btn btn-primary w-100">Dang nhap</button>
                 </form>
             </div>
             <div class="card-footer text-center">
-                Chưa có tài khoản? <a href="{% url 'register' %}">Đăng ký ngay</a>
+                Chua co tai khoan? <a href="{% url 'register' %}">Dang ky ngay</a>
             </div>
         </div>
     </div>

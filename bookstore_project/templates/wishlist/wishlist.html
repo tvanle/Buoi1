@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Yeu thich - Bookstore{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-heart"></i> Danh sach yeu thich</h2>
+<div class="row">
+    {% for item in items %}
+    <div class="col-md-3 mb-4">
+        <div class="card book-card h-100">
+            <div class="card-body">
+                <h6>{{ item.book.title }}</h6>
+                <p class="text-muted small">{{ item.book.author.name|default:"" }}</p>
+                <h6 class="text-primary">{{ item.book.price|floatformat:0 }} VND</h6>
+            </div>
+            <div class="card-footer bg-white d-flex gap-1">
+                <a href="{% url 'book_detail' item.book.id %}" class="btn btn-outline-primary btn-sm flex-fill">Xem</a>
+                <form action="{% url 'toggle_wishlist' item.book.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-heart-broken"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-info">Chua co sach yeu thich nao. <a href="{% url 'book_list' %}">Kham pha sach</a></div></div>
+    {% endfor %}
+</div>
+{% endblock %}

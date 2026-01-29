@@ -1,54 +1,56 @@
 {% extends 'base.html' %}
-
-{% block title %}Đăng ký - Bookstore{% endblock %}
-
+{% block title %}Dang ky - Bookstore{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card shadow">
             <div class="card-header bg-primary text-white text-center">
-                <h4><i class="fas fa-user-plus"></i> Đăng ký tài khoản</h4>
+                <h4><i class="fas fa-user-plus"></i> Dang ky tai khoan</h4>
             </div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
                     <div class="mb-3">
-                        <label for="name" class="form-label">Họ và tên</label>
-                        <input type="text" class="form-control" id="name" name="name" required>
+                        <label class="form-label">Ho va ten</label>
+                        <input type="text" class="form-control" name="name" required>
                     </div>
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Mật khẩu</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
+                        <label class="form-label">SDT</label>
+                        <input type="tel" class="form-control" name="phone">
                     </div>
                     <div class="mb-3">
-                        <label for="confirm_password" class="form-label">Xác nhận mật khẩu</label>
-                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                        <label class="form-label">Mat khau</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Xac nhan mat khau</label>
+                        <input type="password" class="form-control" name="confirm_password" required>
                     </div>
                     <hr>
-                    <h6>Địa chỉ (tùy chọn)</h6>
+                    <h6>Dia chi (tuy chon)</h6>
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <label for="num" class="form-label">Số nhà</label>
-                            <input type="text" class="form-control" id="num" name="num">
+                            <label class="form-label">So nha</label>
+                            <input type="text" class="form-control" name="num">
                         </div>
                         <div class="col-md-8 mb-3">
-                            <label for="street" class="form-label">Đường</label>
-                            <input type="text" class="form-control" id="street" name="street">
+                            <label class="form-label">Duong</label>
+                            <input type="text" class="form-control" name="street">
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label for="city" class="form-label">Thành phố</label>
-                        <input type="text" class="form-control" id="city" name="city">
+                        <label class="form-label">Thanh pho</label>
+                        <input type="text" class="form-control" name="city">
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+                    <button type="submit" class="btn btn-primary w-100">Dang ky</button>
                 </form>
             </div>
             <div class="card-footer text-center">
-                Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập</a>
+                Da co tai khoan? <a href="{% url 'login' %}">Dang nhap</a>
             </div>
         </div>
     </div>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Tim kiem: {{ keyword }} - Bookstore{% endblock %}
+{% block content %}
+<h2>Ket qua tim kiem: "{{ keyword }}"</h2>
+<p class="text-muted">Tim thay {{ page_obj.paginator.count }} ket qua</p>
+<div class="row">
+    {% for book in page_obj %}
+    <div class="col-md-4 mb-4">
+        <div class="card book-card h-100">
+            <div class="card-body">
+                <h6>{{ book.title }}</h6>
+                <p class="text-muted small">{{ book.author.name|default:"" }}</p>
+                <span class="badge bg-secondary">{{ book.category.type|default:"" }}</span>
+                <h6 class="text-primary mt-2">{{ book.price|floatformat:0 }} VND</h6>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary btn-sm w-100">Chi tiet</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-info">Khong tim thay sach nao.</div></div>
+    {% endfor %}
+</div>
+{% if page_obj.has_other_pages %}
+<nav><ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ keyword }}&page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in page_obj.paginator.page_range %}<li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?q={{ keyword }}&page={{ num }}">{{ num }}</a></li>{% endfor %}
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?q={{ keyword }}&page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

@@ -1,62 +1,102 @@
 {% extends 'base.html' %}
-
-{% block title %}Danh sách sách - Bookstore{% endblock %}
-
+{% block title %}Danh sach sach - Bookstore{% endblock %}
 {% block content %}
 <div class="row">
     <div class="col-md-3">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <i class="fas fa-filter"></i> Lọc theo thể loại
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white"><i class="fas fa-filter"></i> Bo loc</div>
+            <div class="card-body">
+                <form method="get" action="{% url 'book_list' %}">
+                    <div class="mb-2">
+                        <label class="form-label">Tim kiem</label>
+                        <input type="text" name="q" class="form-control form-control-sm" value="{{ keyword }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Danh muc</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">Tat ca</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Gia tu</label>
+                        <input type="number" name="min_price" class="form-control form-control-sm" value="{{ min_price }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Gia den</label>
+                        <input type="number" name="max_price" class="form-control form-control-sm" value="{{ max_price }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-search"></i> Loc</button>
+                </form>
             </div>
+        </div>
+        <div class="card">
+            <div class="card-header bg-primary text-white"><i class="fas fa-list"></i> Danh muc</div>
             <div class="list-group list-group-flush">
-                <a href="{% url 'book_list' %}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
-                    Tất cả
-                </a>
-                {% for category in categories %}
-                <a href="{% url 'book_list' %}?category={{ category.id }}"
-                   class="list-group-item list-group-item-action {% if selected_category == category.id %}active{% endif %}">
-                    {{ category.type }}
-                </a>
+                <a href="{% url 'book_list' %}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">Tat ca</a>
+                {% for cat in categories %}
+                <a href="{% url 'book_list' %}?category={{ cat.id }}" class="list-group-item list-group-item-action {% if selected_category == cat.id %}active{% endif %}">{{ cat.type }}</a>
                 {% endfor %}
             </div>
         </div>
     </div>
-
     <div class="col-md-9">
-        <h2 class="mb-4">Danh sách sách</h2>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Tat ca sach</h2>
+            <span class="badge bg-info">{{ page_obj.paginator.count }} sach</span>
+        </div>
         <div class="row">
-            {% for book in books %}
+            {% for book in page_obj %}
             <div class="col-md-4 mb-4">
                 <div class="card book-card h-100">
+                    {% if book.image %}
+                    <img src="{{ book.image.url }}" class="card-img-top" alt="{{ book.title }}">
+                    {% endif %}
                     <div class="card-body">
-                        <h5 class="card-title">{{ book.title }}</h5>
-                        <p class="card-text text-muted">{{ book.author }}</p>
-                        <p class="card-text">
-                            <span class="badge bg-secondary">{{ book.category.type|default:"Chưa phân loại" }}</span>
-                        </p>
-                        <h5 class="text-primary">{{ book.price|floatformat:0 }} VNĐ</h5>
-                        <p class="text-muted small">Còn lại: {{ book.stock }} cuốn</p>
+                        <h6 class="card-title">{{ book.title }}</h6>
+                        <p class="card-text text-muted small">{{ book.author.name|default:"" }}</p>
+                        <span class="badge bg-secondary">{{ book.category.type|default:"" }}</span>
+                        <h6 class="text-primary mt-2">{{ book.price|floatformat:0 }} VND</h6>
+                        {% if book.stock > 0 %}
+                        <span class="badge bg-success">Con hang</span>
+                        {% else %}
+                        <span class="badge bg-danger">Het hang</span>
+                        {% endif %}
                     </div>
-                    <div class="card-footer bg-white">
-                        <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary btn-sm">Chi tiết</a>
+                    <div class="card-footer bg-white d-flex gap-1">
+                        <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary btn-sm flex-fill">Chi tiet</a>
                         {% if request.session.customer_id and book.stock > 0 %}
                         <form action="{% url 'add_to_cart' book.id %}" method="post" class="d-inline">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fas fa-cart-plus"></i> Thêm
-                            </button>
+                            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-cart-plus"></i></button>
                         </form>
                         {% endif %}
                     </div>
                 </div>
             </div>
             {% empty %}
-            <div class="col-12">
-                <div class="alert alert-info">Không có sách nào.</div>
-            </div>
+            <div class="col-12"><div class="alert alert-info">Khong co sach nao.</div></div>
             {% endfor %}
         </div>
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&category={{ selected_category|default:'' }}&q={{ keyword }}">&laquo;</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}&category={{ selected_category|default:'' }}&q={{ keyword }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&category={{ selected_category|default:'' }}&q={{ keyword }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

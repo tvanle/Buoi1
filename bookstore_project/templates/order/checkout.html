@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Thanh toan - Bookstore{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-credit-card"></i> Thanh toan</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card mb-3">
+                <div class="card-header"><strong>1. Dia chi giao hang</strong></div>
+                <div class="card-body">
+                    {% if addresses %}
+                        {% for addr in addresses %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="address_id" value="{{ addr.id }}" id="addr{{ addr.id }}" {% if addr.is_default %}checked{% endif %}>
+                            <label class="form-check-label" for="addr{{ addr.id }}">{{ addr }}</label>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="alert alert-warning">Chua co dia chi. <a href="{% url 'profile' %}">Them dia chi</a></div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"><strong>2. Phuong thuc thanh toan</strong></div>
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" value="cod" id="pm_cod" checked>
+                        <label class="form-check-label" for="pm_cod">Thanh toan khi nhan hang (COD)</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" value="bank_transfer" id="pm_bank">
+                        <label class="form-check-label" for="pm_bank">Chuyen khoan ngan hang</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="payment_method" value="e_wallet" id="pm_ewallet">
+                        <label class="form-check-label" for="pm_ewallet">Vi dien tu</label>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"><strong>3. Van chuyen</strong></div>
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="shipping_method" value="standard" id="sm_std" checked>
+                        <label class="form-check-label" for="sm_std">Tieu chuan - 30,000 VND</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="shipping_method" value="express" id="sm_exp">
+                        <label class="form-check-label" for="sm_exp">Nhanh - 50,000 VND</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="shipping_method" value="same_day" id="sm_sd">
+                        <label class="form-check-label" for="sm_sd">Hoa toc - 80,000 VND</label>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"><strong>4. Ghi chu</strong></div>
+                <div class="card-body">
+                    <textarea name="note" class="form-control" rows="2" placeholder="Ghi chu cho don hang..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card sticky-top" style="top:80px">
+                <div class="card-header bg-primary text-white"><strong>Tom tat don hang</strong></div>
+                <div class="card-body">
+                    {% for item in cart_items %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ item.book.title }} x{{ item.quantity }}</span>
+                        <span>{{ item.subtotal|floatformat:0 }} VND</span>
+                    </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tam tinh:</span>
+                        <span>{{ total|floatformat:0 }} VND</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phi ship:</span>
+                        <span>30,000 VND</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Tong:</span>
+                        <span class="text-primary">{{ total|floatformat:0 }} VND</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-success w-100 btn-lg"><i class="fas fa-check"></i> Dat hang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Ho so - Bookstore{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-user"></i> Ho so ca nhan</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><strong>Thong tin ca nhan</strong></div>
+            <div class="card-body">
+                <form method="post" action="{% url 'update_profile' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Ho ten</label>
+                        <input type="text" name="name" class="form-control" value="{{ customer.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ customer.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">SDT</label>
+                        <input type="text" name="phone" class="form-control" value="{{ customer.phone|default:'' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cap nhat</button>
+                </form>
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header"><strong>Doi mat khau</strong></div>
+            <div class="card-body">
+                <form method="post" action="{% url 'change_password' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Mat khau cu</label>
+                        <input type="password" name="old_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mat khau moi</label>
+                        <input type="password" name="new_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Xac nhan mat khau moi</label>
+                        <input type="password" name="confirm_password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Doi mat khau</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between">
+                <strong>Dia chi giao hang</strong>
+            </div>
+            <div class="card-body">
+                {% for addr in addresses %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                    <div>
+                        {{ addr }}
+                        {% if addr.is_default %}<span class="badge bg-success">Mac dinh</span>{% endif %}
+                    </div>
+                    <form action="{% url 'delete_address' addr.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                    </form>
+                </div>
+                {% empty %}
+                <p class="text-muted">Chua co dia chi nao.</p>
+                {% endfor %}
+                <hr>
+                <h6>Them dia chi moi</h6>
+                <form method="post" action="{% url 'add_address' %}">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-4 mb-2"><input type="text" name="num" class="form-control form-control-sm" placeholder="So nha"></div>
+                        <div class="col-8 mb-2"><input type="text" name="street" class="form-control form-control-sm" placeholder="Duong" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-4 mb-2"><input type="text" name="ward" class="form-control form-control-sm" placeholder="Phuong/Xa"></div>
+                        <div class="col-4 mb-2"><input type="text" name="district" class="form-control form-control-sm" placeholder="Quan/Huyen"></div>
+                        <div class="col-4 mb-2"><input type="text" name="city" class="form-control form-control-sm" placeholder="Tinh/TP" required></div>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="is_default" class="form-check-input" id="is_default">
+                        <label class="form-check-label" for="is_default">Dia chi mac dinh</label>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm">Them dia chi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

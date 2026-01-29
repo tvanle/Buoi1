@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Don hang cua toi - Bookstore{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-box"></i> Don hang cua toi</h2>
+{% for order in orders %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <span><strong>Don hang #{{ order.id }}</strong> - {{ order.created_at|date:"d/m/Y H:i" }}</span>
+        <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'shipping' %}info{% else %}warning{% endif %}">
+            {{ order.get_status_display }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between">
+                    <span>{{ item.book.title }} x{{ item.quantity }}</span>
+                    <span>{{ item.get_subtotal|floatformat:0 }} VND</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="col-md-4 text-end">
+                <p class="mb-1">Tong: <strong class="text-primary">{{ order.final_price|floatformat:0 }} VND</strong></p>
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary btn-sm">Xem chi tiet</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Chua co don hang nao. <a href="{% url 'book_list' %}">Mua sach ngay</a></div>
+{% endfor %}
+{% endblock %}
